@@ -109,6 +109,10 @@ footer{text-align:center;color:var(--mut);font-size:11.5px;padding:20px 12px 28p
 .dc .bd{padding:12px 13px 14px;display:flex;flex-direction:column;gap:3px;flex:1}
 .dc h3{margin:0;font-size:15px}.dc .m{font-size:12.5px;color:var(--mut)}
 .dc .wb{margin-top:10px;display:inline-flex;align-items:center;justify-content:center;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--blue),var(--green));color:var(--on);font-weight:700;font-size:13.5px;text-decoration:none}
+.dc .im.v{cursor:pointer}.dc .im .pl{position:absolute;inset:0;margin:auto;width:54px;height:54px;border-radius:50%;background:rgba(7,15,36,.72);border:2px solid var(--price);color:var(--price);display:flex;align-items:center;justify-content:center;font-size:20px}
+.dc video{width:100%;height:100%;object-fit:cover;background:#000}.dc .cnt{position:absolute;bottom:8px;inset-inline-end:8px;background:rgba(7,15,36,.75);color:#fff;font-size:11px;padding:1px 8px;border-radius:999px}
+.dc .dt{font-size:12px;color:var(--price);font-weight:700}.dc .cp{font-size:13px;color:var(--ink);margin-top:4px;white-space:pre-line}
+.dc .th{display:flex;gap:4px;padding:6px 8px 0}.dc .th img{width:44px;height:44px;object-fit:cover;border-radius:7px;border:1px solid var(--line);cursor:pointer;opacity:.7}.dc .th img.on{opacity:1;border-color:var(--price)}
 .flt[hidden],.emp[hidden]{display:none}.emp{text-align:center;color:var(--mut);padding:50px 10px;border:1px dashed var(--line);border-radius:14px}
 </style></head><body>
 <nav><div class="brand"><i>TERST</i> ترست لمعدات المخابز</div><div class="tools"><button class="tg" id="tg" aria-label="تبديل الوضع الليلي والنهاري">☀</button><a class="q" target="_blank" rel="noopener" href="https://wa.me/201282710108">واتساب</a></div></nav>
@@ -118,27 +122,40 @@ footer{text-align:center;color:var(--mut);font-size:11.5px;padding:20px 12px 28p
 <div class="dg" id="dg"></div><div class="emp" id="emp" hidden>قريبًا: صور تسليماتنا الحقيقية لعملائنا.</div></main>
 <script>
 /* ========= أضف التسليمات هنا =========
- كل تسليم سطر واحد: img = اسم ملف الصورة داخل مجلد img/ ، bakery = اسم المخبز ، gov = المحافظة ،
- type = نوع المنتج (فرن / عجانة / برامة / مضرب / ترولي / صاج ...) ، machine = اسم الماكينة ، date = التاريخ (مثال: 2026-11) */
+ كل تسليمة = بلوك واحد:
+ {date:"2026-11-20", gov:"الدقهلية", type:"فرن", machine:"فرن دوار 60×80", bakery:"اسم المخبز (اختياري)",
+  caption:"نص البوست زي ما هو",
+  media:[ {img:"a1.jpg"}, {img:"a2.jpg"}, {video:"v1.mp4", poster:"v1.jpg"} ]}
+ الصور والفيديوهات والصور المصغرة داخل مجلد media/ ، والفيديو الطويل ممكن بدل الملف يبقى لينك: {video:"https://...", poster:"v1.jpg"}
+ الترتيب تلقائي: الأحدث أولًا. */
 var DELIVERIES=[
 ];
 /* ====================================== */
 var WA="201282710108",SAMPLES=[
-{bakery:"نموذج - مخبز",gov:"الدقهلية",type:"فرن",machine:"فرن دوار 60×80",date:"2026-11",s:1},
-{bakery:"نموذج - مخبز",gov:"القاهرة",type:"عجانة",machine:"عجانة دودة حلزوني",date:"2026-10",s:1},
-{bakery:"نموذج - مخبز",gov:"الغربية",type:"برامة",machine:"برامة كاملة مصري",date:"2026-10",s:1},
-{bakery:"نموذج - مخبز",gov:"القاهرة",type:"ترولي",machine:"ترولي 50×70",date:"2026-09",s:1}];
-var demo=/[?&]demo=1/.test(location.search),D=demo?SAMPLES:DELIVERIES,fp="",fg="";
-var ICON={"فرن":"🔥","عجانة":"🥣","برامة":"⚙️","مضرب":"🥄","ترولي":"🛒","صاج":"🍞"};
+{date:"2026-11-20",gov:"الدقهلية",type:"فرن",machine:"فرن دوار 60×80",bakery:"نموذج",caption:"نص البوست يظهر هنا زي ما هو على صفحة الفيسبوك.",media:[],s:1},
+{date:"2026-10-12",gov:"القاهرة",type:"عجانة",machine:"عجانة دودة حلزوني",bakery:"نموذج",caption:"نموذج لتسليمة فيها فيديو.",media:[{video:"x",poster:""}],s:1},
+{date:"2026-09-30",gov:"الغربية",type:"برامة",machine:"برامة كاملة مصري",bakery:"نموذج",caption:"",media:[],s:1}];
+var demo=/[?&]demo=1/.test(location.search),D=(demo?SAMPLES:DELIVERIES).slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date))}),fp="",fg="";
+var MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+function fd(s){var m=/^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(s||"");if(!m)return esc(s);return(m[3]?+m[3]+" ":"")+MN[+m[2]-1]+" "+m[1]}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function uniq(k){var o=[];D.forEach(function(d){if(d[k]&&o.indexOf(d[k])<0)o.push(d[k])});return o}
 function chips(id,list,cur,set){var el=document.getElementById(id);el.innerHTML="";["الكل"].concat(list).forEach(function(v){var b=document.createElement("button");b.textContent=v;if((v=="الكل"&&!cur)||v==cur)b.className="on";b.onclick=function(){set(v=="الكل"?"":v);draw()};el.appendChild(b)})}
+function src(f){return/^https?:/.test(f)?f:"media/"+f}
+function show(c,m,d){var im=c.querySelector(".im");im.className="im"+(m.video?" v":"");
+ if(m.video){var isf=!/^https?:/.test(m.video)||/\.(mp4|webm)(\?|$)/.test(m.video);
+  im.innerHTML=(m.poster?'<img loading="lazy" src="'+esc(src(m.poster))+'" alt="">':'<span class="ph">فيديو</span>')+'<span class="pl">▶</span>';
+  im.onclick=function(){if(isf&&m.video!="x"){im.innerHTML='<video controls autoplay playsinline preload="none" src="'+esc(src(m.video))+'"></video>';im.onclick=null}else if(m.video!="x"){window.open(m.video,"_blank","noopener")}}}
+ else if(m.img){im.onclick=null;im.innerHTML='<img loading="lazy" src="'+esc(src(m.img))+'" alt="'+esc(d.machine)+'">'}
+ else{im.onclick=null;im.innerHTML='<span class="ph">'+esc(d.type)+'</span>'}
+ if(d.s)im.insertAdjacentHTML("beforeend",'<span class="tag s">نموذج</span>')}
 function draw(){chips("fp",uniq("type"),fp,function(v){fp=v});chips("fg",uniq("gov"),fg,function(v){fg=v});
  var L=D.filter(function(d){return(!fp||d.type==fp)&&(!fg||d.gov==fg)});var g=document.getElementById("dg");g.innerHTML="";
- L.forEach(function(d){var c=document.createElement("article");c.className="card dc";
-  var im=d.img?'<img loading="lazy" src="img/'+esc(d.img)+'" alt="'+esc(d.machine)+' - '+esc(d.bakery)+'">':'<span class="ph">'+esc(d.type)+'</span>';
-  var msg="عايز زي "+d.machine+(d.bakery&&!d.s?" اللي سلمتوه لـ"+d.bakery:"");
-  c.innerHTML='<div class="im">'+im+(d.s?'<span class="tag s">نموذج</span>':'<span class="tag">'+esc(d.type)+'</span>')+'</div><div class="bd"><h3>'+esc(d.machine)+'</h3><div class="m">'+esc(d.bakery)+' · '+esc(d.gov)+'</div><div class="m">'+esc(d.date)+'</div><a class="wb" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+encodeURIComponent(msg)+'">عايز زيه</a></div>';
+ L.forEach(function(d){var c=document.createElement("article");c.className="card dc";var M=d.media||[];
+  var msg="عايز زي "+d.machine;
+  c.innerHTML='<div class="im"></div>'+(M.length>1?'<div class="th"></div>':'')+'<div class="bd"><div class="dt">'+fd(d.date)+'</div><h3>'+esc(d.machine)+'</h3><div class="m">'+(d.bakery&&!d.s?esc(d.bakery)+" · ":"")+esc(d.gov)+'</div>'+(d.caption?'<div class="cp">'+esc(d.caption)+'</div>':'')+'<a class="wb" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+encodeURIComponent(msg)+'">عايز زيه</a></div>';
+  show(c,M[0]||{},d);
+  if(M.length>1){var th=c.querySelector(".th");M.forEach(function(m,i){var t=document.createElement("img");t.loading="lazy";t.src=src(m.img||m.poster||"");t.alt="";if(!i)t.className="on";t.onclick=function(){th.querySelectorAll("img").forEach(function(x){x.className=""});t.className="on";show(c,m,d)};th.appendChild(t)})}
   g.appendChild(c)});
  document.getElementById("flt").hidden=D.length==0;document.getElementById("emp").hidden=D.length>0}
 draw();
