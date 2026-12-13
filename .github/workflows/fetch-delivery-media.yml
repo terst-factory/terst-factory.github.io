@@ -36,4 +36,4 @@ jobs:
           git config user.name "terst-factory"
           git config user.email "hassaneltamimy41@gmail.com"
           git add deliveries/media
-          if git diff --cached --quiet; then echo "nothing to commit"; else git commit -m "Re-encode delivery videos for size" && git push; fi
+          if git diff --cached --quiet; then echo "nothing to commit"; else git commit -m "Re-encode delivery videos for size"; git pull --rebase --autostash origin main; git push; fi
