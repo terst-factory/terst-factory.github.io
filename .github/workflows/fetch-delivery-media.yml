@@ -23,10 +23,16 @@ jobs:
             echo "=== $id"
             python3 -m yt_dlp --no-playlist --no-warnings -f "bv*[height<=480]+ba/b[height<=480]/b" -o "/tmp/$id.raw.mp4" "https://www.facebook.com/$id/videos/$id/" || echo "DOWNLOAD FAILED $id"
             if [ -f "/tmp/$id.raw.mp4" ]; then
-              dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "/tmp/$id.raw.mp4")
-              br=$(python3 -c "d=float('${dur}' or 0) or 1; print(max(180, min(900, int((2.2*8*1024*1024)/d/1000))))")
+              dur=$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "/tmp/$id.raw.mp4" | tr -d '\r\n')
+              br=$(python3 -c "
+try:
+    d=float('$dur')
+except Exception:
+    d=60.0
+print(max(150, min(550, int(2.4*8*1024*1024/max(d,1.0)/1000))))
+")
               echo "duration=$dur target_kbps=$br"
-              ffmpeg -y -loglevel error -i "/tmp/$id.raw.mp4" -vf "scale=-2:480" -c:v libx264 -b:v ${br}k -maxrate $((br+120))k -bufsize $((br*2))k -preset veryfast -c:a aac -b:a 48k "deliveries/media/tv$id.mp4"
+              ffmpeg -y -loglevel error -i "/tmp/$id.raw.mp4" -vf "scale=-2:480" -c:v libx264 -b:v ${br}k -maxrate ${br}k -bufsize $((br*2))k -preset veryfast -c:a aac -b:a 40k "deliveries/media/tv$id.mp4"
               ffmpeg -y -loglevel error -ss 1 -i "deliveries/media/tv$id.mp4" -frames:v 1 -vf "scale=640:-2" -q:v 5 "deliveries/media/tv$id.jpg"
               ls -l "deliveries/media/tv$id.mp4" "deliveries/media/tv$id.jpg"
             fi
