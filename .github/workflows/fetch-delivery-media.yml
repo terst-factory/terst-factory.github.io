@@ -16,12 +16,10 @@ jobs:
           python3 -m pip install --upgrade --quiet yt-dlp
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg
-          python3 -m yt_dlp --version
-          ffmpeg -version | head -1
       - name: Download and encode
         run: |
           mkdir -p deliveries/media
-          for id in 1347836199943302 909304313835770 699331118225199 754886972027798 1124073714901014 756050251911470 736925633823932; do
+          for id in 1347836199943302 909304313835770 699331118225199 754886972027798 1124073714901014 756050251911470 736925633823932 2078389329468729 1122240339762653 271972292316459 1315340259367366 290029350351548 797644231085405 773877436795418; do
             echo "=== $id"
             python3 -m yt_dlp --no-playlist --no-warnings -f "bv*[height<=480]+ba/b[height<=480]/b" -o "/tmp/$id.raw.mp4" "https://www.facebook.com/$id/videos/$id/" || echo "DOWNLOAD FAILED $id"
             if [ -f "/tmp/$id.raw.mp4" ]; then
@@ -30,7 +28,6 @@ jobs:
               ls -l "deliveries/media/tv$id.mp4" "deliveries/media/tv$id.jpg"
             fi
           done
-          ls -l deliveries/media | tail -20
       - name: Commit
         run: |
           git config user.name "terst-factory"
