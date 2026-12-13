@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>آراء عملائنا - ترست لمعدات المخابز</title>
+<style>
+:root{--navy:#0d1b3e;--navy2:#122450;--gold:#f5c542;--txt:#eaf0ff;--muted:#9fb0d0;--line:rgba(245,197,66,.28)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#1b2f63 0%,var(--navy) 55%,#08122b 100%);color:var(--txt);font-family:"Segoe UI",Tahoma,Arial,sans-serif;min-height:100vh}
+a{color:inherit}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(13,27,62,.92);backdrop-filter:blur(6px);z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700}
+.logo{background:var(--gold);color:var(--navy);border-radius:8px;padding:4px 9px;font-weight:800;letter-spacing:.5px}
+nav a{font-size:14px;color:var(--muted);text-decoration:none;margin-inline-start:14px}
+nav a:hover{color:var(--gold)}
+main{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:28px;margin:6px 0 8px}
+.sub{color:var(--muted);margin:0 0 24px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.rc{background:linear-gradient(180deg,var(--navy2),rgba(18,36,80,.65));border:1px solid var(--line);border-radius:14px;padding:16px}
+.stars{color:var(--gold);font-size:15px;letter-spacing:2px;margin-bottom:8px}
+.rt{font-size:15px;line-height:1.75;margin:0 0 12px;white-space:pre-line}
+.who{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.av{width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:13px}
+.empty{background:linear-gradient(180deg,var(--navy2),rgba(18,36,80,.55));border:1px dashed var(--line);border-radius:16px;padding:34px 22px;text-align:center}
+.empty h2{margin:0 0 10px;font-size:20px}
+.empty p{color:var(--muted);margin:0 auto 18px;max-width:520px;line-height:1.8}
+.wa{display:inline-block;background:var(--gold);color:var(--navy);font-weight:800;text-decoration:none;padding:12px 22px;border-radius:12px;border:2px solid rgba(13,27,62,.35)}
+.wa:hover{filter:brightness(1.06)}
+footer{border-top:1px solid var(--line);padding:16px 18px;color:var(--muted);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">TERST</span> ترست لمعدات المخابز</div>
+  <nav>
+    <a href="../">الرئيسية</a>
+    <a href="../deliveries/">آخر تسليماتنا</a>
+    <a href="https://wa.me/201282710108" target="_blank" rel="noopener">واتساب</a>
+  </nav>
+</header>
+<main>
+  <h1>آراء عملائنا</h1>
+  <p class="sub">كلام أصحاب المخابز والحلواني اللي اشتغلوا مع ترست، زي ما كتبوه بأنفسهم.</p>
+  <div id="list" class="grid"></div>
+  <div id="empty" class="empty">
+    <h2>لسه بنجمع آراء عملائنا</h2>
+    <p>بنرتب آراء العملاء من صفحاتنا الرسمية وننزلها هنا واحدة واحدة. لو اشتغلت مع ترست وتحب رأيك يظهر، ابعتلنا على واتساب.</p>
+    <a class="wa" id="wabtn" href="#" target="_blank" rel="noopener">ابعت رأيك على واتساب</a>
+  </div>
+</main>
+<footer>ترست لمعدات المخابز — قلعة صناعة الأفران الدوار الحديثة</footer>
+<script>
+var WA="201282710108";
+/* أضف رأي جديد هنا: {name:"اسم العميل", gov:"المحافظة", stars:5, text:"نص الرأي", date:"2026-12-13"} */
+var REVIEWS=[];
+var list=document.getElementById("list"),empty=document.getElementById("empty");
+document.getElementById("wabtn").href="https://wa.me/"+WA+"?text="+encodeURIComponent("عايز أبعت رأيي عن ترست");
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+if(!REVIEWS.length){list.hidden=true}else{
+  empty.hidden=true;
+  REVIEWS.forEach(function(r){
+    var d=document.createElement("article");d.className="rc";
+    var st=r.stars?("★".repeat(r.stars)+"☆".repeat(Math.max(0,5-r.stars))):"";
+    d.innerHTML=(st?'<div class="stars">'+st+'</div>':'')+'<p class="rt">'+esc(r.text)+'</p>'+
+      '<div class="who"><span class="av">'+esc((r.name||"ع").slice(0,1))+'</span><span>'+esc(r.name||"عميل")+(r.gov?" · "+esc(r.gov):"")+'</span></div>';
+    list.appendChild(d);
+  });
+}
+</script>
+</body>
+</html>
