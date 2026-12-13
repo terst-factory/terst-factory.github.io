@@ -1,0 +1,33 @@
+name: fetch-delivery-media
+on:
+  push:
+    paths:
+      - '.github/workflows/fetch-delivery-media.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install yt-dlp
+        run: python3 -m pip install --upgrade --quiet yt-dlp
+      - name: Download and encode
+        run: |
+          mkdir -p deliveries/media
+          for id in 1347836199943302 909304313835770 699331118225199 754886972027798 1124073714901014 756050251911470 736925633823932; do
+            echo "=== $id"
+            yt-dlp --no-playlist --no-warnings -f "bv*[height<=480]+ba/b[height<=480]/b" -o "/tmp/$id.raw.mp4" "https://www.facebook.com/$id/videos/$id/" || echo "DOWNLOAD FAILED $id"
+            if [ -f "/tmp/$id.raw.mp4" ]; then
+              ffmpeg -y -loglevel error -i "/tmp/$id.raw.mp4" -vf "scale=-2:480" -c:v libx264 -crf 30 -preset veryfast -c:a aac -b:a 64k "deliveries/media/tv$id.mp4"
+              ffmpeg -y -loglevel error -ss 1 -i "deliveries/media/tv$id.mp4" -frames:v 1 -vf "scale=640:-2" -q:v 5 "deliveries/media/tv$id.jpg"
+              ls -l "deliveries/media/tv$id.mp4" "deliveries/media/tv$id.jpg"
+            fi
+          done
+      - name: Commit
+        run: |
+          git config user.name "terst-factory"
+          git config user.email "hassaneltamimy41@gmail.com"
+          git add deliveries/media
+          if git diff --cached --quiet; then echo "nothing to commit"; else git commit -m "Add delivery videos and posters from Facebook" && git push; fi
