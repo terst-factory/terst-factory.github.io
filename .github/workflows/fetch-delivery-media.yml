@@ -11,9 +11,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install yt-dlp
+      - name: Install yt-dlp and ffmpeg
         run: |
           python3 -m pip install --upgrade --quiet yt-dlp
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
           python3 -m yt_dlp --version
           ffmpeg -version | head -1
       - name: Download and encode
