@@ -101,25 +101,38 @@ footer{text-align:center;color:var(--mut);font-size:11.5px;padding:20px 12px 28p
 .flt button.on{background:linear-gradient(135deg,var(--blue),var(--green));color:var(--on);border-color:transparent;font-weight:700}
 .flt .lb{font-size:12px;color:var(--mut);margin-bottom:4px}
 .dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
-.dc .im{aspect-ratio:4/3;background:var(--art);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
-.dc .im img{width:100%;height:100%;object-fit:cover;display:block}
+.dc .im{aspect-ratio:3/4;background:var(--art);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.dc .im img{width:100%;height:100%;object-fit:contain;display:block}
 .dc .im .ph{font-size:15px;font-weight:700;color:var(--price);opacity:.7;padding:10px;text-align:center}
 .dc .tag{position:absolute;top:8px;inset-inline-start:8px;background:var(--chip);color:var(--price);font-size:10.5px;font-weight:700;padding:1px 9px;border-radius:999px}
 .dc .tag.s{background:#f2b134;color:#3b2a00}
 .dc .bd{padding:12px 13px 14px;display:flex;flex-direction:column;gap:3px;flex:1}
 .dc h3{margin:0;font-size:15px}.dc .m{font-size:12.5px;color:var(--mut)}
+.tools{flex-wrap:nowrap;gap:6px;justify-content:flex-end}
+@media(max-width:560px){nav{flex-wrap:wrap;row-gap:8px}.tools{width:100%;justify-content:center;flex-wrap:nowrap}.tools a.q{flex:0 0 auto}}
+.tools a.q{font-size:12px;padding:6px 10px}
+nav .brand{white-space:nowrap}
 .dc .wb{margin-top:10px;display:inline-flex;align-items:center;justify-content:center;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--blue),var(--green));color:var(--on);font-weight:700;font-size:13.5px;text-decoration:none}
 .dc .im.v{cursor:pointer}.dc .im .pl{position:absolute;inset:0;margin:auto;width:54px;height:54px;border-radius:50%;background:rgba(7,15,36,.72);border:2px solid var(--price);color:var(--price);display:flex;align-items:center;justify-content:center;font-size:20px}
 .dc video{width:100%;height:100%;object-fit:cover;background:#000}.dc .cnt{position:absolute;bottom:8px;inset-inline-end:8px;background:rgba(7,15,36,.75);color:#fff;font-size:11px;padding:1px 8px;border-radius:999px}
 .dc .dt{font-size:12px;color:var(--price);font-weight:700}.dc .cp{font-size:13px;color:var(--ink);margin-top:4px;white-space:pre-line}
 .dc .th{display:flex;gap:4px;padding:6px 8px 0}.dc .th img{width:44px;height:44px;object-fit:cover;border-radius:7px;border:1px solid var(--line);cursor:pointer;opacity:.7}.dc .th img.on{opacity:1;border-color:var(--price)}
 .flt[hidden],.emp[hidden]{display:none}.emp{text-align:center;color:var(--mut);padding:50px 10px;border:1px dashed var(--line);border-radius:14px}
+
+#lb{position:fixed;inset:0;background:rgba(4,10,24,.96);display:none;align-items:center;justify-content:center;z-index:99;touch-action:pan-y}
+#lb.on{display:flex}
+#lb img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+#lb .nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(10,20,45,.7);color:#fff;font-size:22px;display:grid;place-items:center;cursor:pointer;user-select:none}
+#lb .prev{inset-inline-start:10px}#lb .next{inset-inline-end:10px}
+#lb .x{position:absolute;top:12px;inset-inline-end:12px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(10,20,45,.7);color:#fff;font-size:18px;display:grid;place-items:center;cursor:pointer}
+#lb .cnt2{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#cfd8ee;font-size:13px}
 </style></head><body>
 <nav><div class="brand"><i>TERST</i> ترست لمعدات المخابز</div><div class="tools"><button class="tg" id="tg" aria-label="تبديل الوضع الليلي والنهاري">☀</button><a class="q" href="../machines/" style="margin-inline-end:8px">معداتنا شغالة</a><a class="q" href="../reviews/" style="margin-inline-end:8px">آراء العملاء</a><a class="q" target="_blank" rel="noopener" href="https://wa.me/201282710108">واتساب</a></div></nav>
 <main class="pg"><a class="back" href="../">← الرئيسية</a>
 <h1>آخر تسليماتنا</h1><p class="sub">ماكينات سلمناها لعملائنا في أنحاء الجمهورية.</p>
 <div class="flt" id="flt" hidden><div><div class="lb">نوع المنتج</div><div class="row" id="fp"></div></div><div><div class="lb">المحافظة</div><div class="row" id="fg"></div></div></div>
-<div class="dg" id="dg"></div><div class="emp" id="emp" hidden>قريباً.. هنضيف هنا آخر تسليماتنا لعملائنا بالصور والفيديوهات.</div></main>
+<div class="dg" id="dg"></div><div class="emp" id="emp" hidden>قريباً.. هنضيف هنا آخر تسليماتنا لعملائنا بالصور والفيديوهات.</div><div id="lb" role="dialog" aria-modal="true" aria-label="صور التسليمة"><span class="x" id="lbx">✕</span><span class="nav prev" id="lbp">‹</span><img id="lbi" alt=""><span class="nav next" id="lbn">›</span><div class="cnt2" id="lbc" dir="ltr"></div></div>
+</main>
 <script>
 /* ========= أضف التسليمات هنا =========
  كل تسليمة = بلوك واحد:
@@ -145,14 +158,29 @@ function show(c,m,d){var im=c.querySelector(".im");im.className="im"+(m.video?" 
  if(m.video){var isf=!/^https?:/.test(m.video)||/\.(mp4|webm)(\?|$)/.test(m.video);
   im.innerHTML=(m.poster?'<img loading="lazy" src="'+esc(src(m.poster))+'" alt="">':'<span class="ph">فيديو</span>')+'<span class="pl">▶</span>';
   im.onclick=function(){if(isf&&m.video!="x"){im.innerHTML='<video controls autoplay playsinline preload="none" src="'+esc(src(m.video))+'"></video>';im.onclick=null}else if(m.video!="x"){window.open(m.video,"_blank","noopener")}}}
- else if(m.img){im.onclick=null;im.innerHTML='<img loading="lazy" src="'+esc(src(m.img))+'" alt="'+esc(d.machine)+'">'}
+ else if(m.img){im.innerHTML='<img loading="lazy" src="'+esc(src(m.img))+'" alt="'+esc(d.machine)+'">';im.onclick=(function(card){return function(){var imgs=(card.media||[]).filter(function(x){return x.img}).map(function(x){return x.img});var at=imgs.indexOf(m.img);lbOpen(imgs,at<0?0:at);};})(d);}
  else{im.onclick=null;im.innerHTML='<span class="ph">'+esc(d.type)+'</span>'}
  if(d.s)im.insertAdjacentHTML("beforeend",'<span class="tag s">نموذج</span>')}
+
+var LB={list:[],i:0};
+function lbShow(){var el=document.getElementById("lbi");el.src=src(LB.list[LB.i]);document.getElementById("lbc").textContent=(LB.i+1)+" / "+LB.list.length;
+ document.getElementById("lbp").style.visibility=LB.i>0?"visible":"hidden";
+ document.getElementById("lbn").style.visibility=LB.i<LB.list.length-1?"visible":"hidden";}
+function lbOpen(list,i){LB.list=list;LB.i=i;document.getElementById("lb").classList.add("on");lbShow();}
+function lbClose(){document.getElementById("lb").classList.remove("on");document.getElementById("lbi").src="";}
+document.getElementById("lbx").onclick=lbClose;
+document.getElementById("lbp").onclick=function(e){e.stopPropagation();if(LB.i>0){LB.i--;lbShow();}};
+document.getElementById("lbn").onclick=function(e){e.stopPropagation();if(LB.i<LB.list.length-1){LB.i++;lbShow();}};
+document.getElementById("lb").onclick=function(e){if(e.target.id==="lb")lbClose();};
+document.addEventListener("keydown",function(e){if(!document.getElementById("lb").classList.contains("on"))return;if(e.key==="Escape")lbClose();if(e.key==="ArrowRight")document.getElementById("lbn").click();if(e.key==="ArrowLeft")document.getElementById("lbp").click();});
+var _tx=0;
+document.getElementById("lb").addEventListener("touchstart",function(e){_tx=e.touches[0].clientX;},{passive:true});
+document.getElementById("lb").addEventListener("touchend",function(e){var dx=e.changedTouches[0].clientX-_tx;if(Math.abs(dx)>40){if(dx<0)document.getElementById("lbn").click();else document.getElementById("lbp").click();}},{passive:true});
 function draw(){chips("fp",uniq("type"),fp,function(v){fp=v});chips("fg",uniq("gov"),fg,function(v){fg=v});
  var L=D.filter(function(d){return(!fp||d.type==fp)&&(!fg||d.gov==fg)});var g=document.getElementById("dg");g.innerHTML="";
  L.forEach(function(d){var c=document.createElement("article");c.className="card dc";var M=d.media||[];
-  var msg="عايز زي "+d.machine;
-  c.innerHTML='<div class="im"></div>'+(M.length>1?'<div class="th"></div>':'')+'<div class="bd"><div class="dt">'+fd(d.date)+'</div><h3>'+esc(d.machine)+'</h3><div class="m">'+(d.bakery&&!d.s?esc(d.bakery)+" · ":"")+esc(d.gov)+'</div>'+(d.caption?'<div class="cp">'+esc(d.caption)+'</div>':'')+'<a class="wb" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+encodeURIComponent(msg)+'">عايز زيه</a></div>';
+  var msg="عايز أطلب "+d.machine;
+  c.innerHTML='<div class="im"></div>'+(M.length>1?'<div class="th"></div>':'')+'<div class="bd"><div class="dt">'+fd(d.date)+'</div><h3>'+esc(d.machine)+'</h3><div class="m">'+(d.bakery&&!d.s?esc(d.bakery)+" · ":"")+esc(d.gov)+'</div>'+(d.caption?'<div class="cp">'+esc(d.caption)+'</div>':'')+'<a class="wb" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+encodeURIComponent(msg)+'">اطلب الآن</a></div>';
   show(c,M[0]||{},d);
   if(M.length>1){var th=c.querySelector(".th");M.forEach(function(m,i){var t=document.createElement("img");t.loading="lazy";t.src=src(m.img||m.poster||"");t.alt="";if(!i)t.className="on";t.onclick=function(){th.querySelectorAll("img").forEach(function(x){x.className=""});t.className="on";show(c,m,d)};th.appendChild(t)})}
   g.appendChild(c)});
