@@ -27,7 +27,9 @@ jobs:
               br=$(python3 -c "d=float('$dur' or 0) or 60; print(max(150,min(550,int(2.4*8*1024*1024/d/1000))))" 2>/dev/null || echo 300)
               echo "duration=$dur target_kbps=$br"
               ffmpeg -y -loglevel error -i "/tmp/$id.raw.mp4" -vf "scale=-2:480" -c:v libx264 -b:v ${br}k -maxrate ${br}k -bufsize $((br*2))k -preset veryfast -c:a aac -b:a 40k "deliveries/media/tv$id.mp4"
-              ffmpeg -y -loglevel error -ss 1 -i "deliveries/media/tv$id.mp4" -frames:v 1 -vf "scale=640:-2" -q:v 5 "deliveries/media/tv$id.jpg"
+              ffmpeg -y -loglevel error -i "deliveries/media/tv$id.mp4" -frames:v 1 -vf "scale=640:-2" -q:v 5 "deliveries/media/tv$id.jpg" || true
+              if [ ! -s "deliveries/media/tv$id.jpg" ]; then ffmpeg -y -loglevel error -ss 0 -i "deliveries/media/tv$id.mp4" -frames:v 1 -vf "scale=640:-2" -q:v 5 "deliveries/media/tv$id.jpg" || true; fi
+              if [ ! -s "deliveries/media/tv$id.jpg" ]; then echo "POSTER FAILED $id"; fi
               ls -l "deliveries/media/tv$id.mp4" "deliveries/media/tv$id.jpg"
             fi
           done
