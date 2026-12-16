@@ -126,6 +126,11 @@ nav .brand{white-space:nowrap}
 #lb .prev{inset-inline-start:10px}#lb .next{inset-inline-end:10px}
 #lb .x{position:absolute;top:12px;inset-inline-end:12px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(10,20,45,.7);color:#fff;font-size:18px;display:grid;place-items:center;cursor:pointer}
 #lb .cnt2{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#cfd8ee;font-size:13px}
+.dc .sp{flex:1;min-height:14px}
+.dc .wb.lk{margin-top:8px;background:transparent;border:1.5px solid var(--price);color:var(--price)}
+.dc.nm{align-self:start;min-height:230px}
+.dc.nm .bd{justify-content:center;gap:8px}
+.dg{row-gap:10px}
 </style></head><body>
 <nav><div class="brand"><i>TERST</i> ترست لمعدات المخابز</div><div class="tools"><button class="tg" id="tg" aria-label="تبديل الوضع الليلي والنهاري">☀</button><a class="q" href="../machines/" style="margin-inline-end:8px">معداتنا شغالة</a><a class="q" href="../reviews/" style="margin-inline-end:8px">آراء العملاء</a><a class="q" target="_blank" rel="noopener" href="https://wa.me/201282710108">واتساب</a></div></nav>
 <main class="pg"><a class="back" href="../">← الرئيسية</a>
@@ -147,14 +152,25 @@ var WA="201282710108",SAMPLES=[
 {date:"2026-11-20",gov:"الدقهلية",type:"فرن",machine:"فرن دوار 60×80",bakery:"نموذج",caption:"نص البوست يظهر هنا زي ما هو على صفحة الفيسبوك.",media:[],s:1},
 {date:"2026-10-12",gov:"القاهرة",type:"عجانة",machine:"عجانة دودة حلزوني",bakery:"نموذج",caption:"نموذج لتسليمة فيها فيديو.",media:[{video:"x",poster:""}],s:1},
 {date:"2026-09-30",gov:"الغربية",type:"برامة",machine:"برامة كاملة مصري",bakery:"نموذج",caption:"",media:[],s:1}];
-var demo=/[?&]demo=1/.test(location.search),D=(demo?SAMPLES:DELIVERIES).slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date))}),fp="",fg="";
+var FB=[
+{date:"2026-12-15",type:"فرن",machine:"فرن دوار - صواني عيش داخلة الفرن",gov:"",media:[{link:"https://www.facebook.com/reel/1157399970497510/"}]},
+{date:"2024-09-22",type:"فرن",machine:"أفران مركّبة في مخبز عميل",gov:"",media:[{link:"https://www.facebook.com/reel/1781713259110232/"}]},
+{date:"2024-01-12",type:"فرن",machine:"لقطة قريبة من فرن ترست",gov:"",media:[{link:"https://www.facebook.com/reel/1536032460272858/"}]},
+{date:"2024-01-11",type:"عجان",machine:"عجان حلزوني بالعجين",gov:"",media:[{link:"https://www.facebook.com/reel/1282322052408112/"}]},
+{date:"2023-03-06",type:"تجهيز",machine:"تجهيز مخبز من الداخل - صواني ورفوف",gov:"",media:[{link:"https://www.facebook.com/reel/227316966343926/"}]},
+{date:"2021-09-20",type:"تجهيز",machine:"واجهة محل حلواني عميل",gov:"",media:[{link:"https://www.facebook.com/reel/534295737648735/"}]},
+{date:"2021-08-24",type:"فرن",machine:"فرن محمّل بالصواني",gov:"",media:[{link:"https://www.facebook.com/reel/1549574955381293/"}]},
+{date:"2019-12-29",type:"تجهيز",machine:"رفوف محل معبّأة بمنتجات المخبز",gov:"",media:[{link:"https://www.facebook.com/reel/2488586561400251/"}]},
+{date:"2019-11-26",type:"تجهيز",machine:"واجهة محل مخبز عميل",gov:"",media:[{link:"https://www.facebook.com/reel/2455937264665181/"}]}
+];
+var demo=/[?&]demo=1/.test(location.search),D=(demo?SAMPLES:DELIVERIES.concat(FB)).slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date))}),fp="",fg="";
 var MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 function fd(s){var m=/^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(s||"");if(!m)return esc(s);return(m[3]?+m[3]+" ":"")+MN[+m[2]-1]+" "+m[1]}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function uniq(k){var o=[];D.forEach(function(d){if(d[k]&&o.indexOf(d[k])<0)o.push(d[k])});return o}
 function chips(id,list,cur,set){var el=document.getElementById(id);el.innerHTML="";["الكل"].concat(list).forEach(function(v){var b=document.createElement("button");b.textContent=v;if((v=="الكل"&&!cur)||v==cur)b.className="on";b.onclick=function(){set(v=="الكل"?"":v);draw()};el.appendChild(b)})}
 function src(f){return/^https?:/.test(f)?f:"media/"+f}
-function show(c,m,d){var im=c.querySelector(".im");im.className="im"+(m.video?" v":"");
+function show(c,m,d){if(m.link)return;var im=c.querySelector(".im");if(!im)return;im.className="im"+(m.video?" v":"");
  if(m.video){var isf=!/^https?:/.test(m.video)||/\.(mp4|webm)(\?|$)/.test(m.video);
   im.innerHTML=(m.poster?'<img loading="lazy" src="'+esc(src(m.poster))+'" alt="">':'<span class="ph">فيديو</span>')+'<span class="pl">▶</span>';
   im.onclick=function(){if(isf&&m.video!="x"){im.innerHTML='<video controls autoplay playsinline preload="none" src="'+esc(src(m.video))+'"></video>';im.onclick=null}else if(m.video!="x"){window.open(m.video,"_blank","noopener")}}}
@@ -180,7 +196,7 @@ function draw(){chips("fp",uniq("type"),fp,function(v){fp=v});chips("fg",uniq("g
  var L=D.filter(function(d){return(!fp||d.type==fp)&&(!fg||d.gov==fg)});var g=document.getElementById("dg");g.innerHTML="";
  L.forEach(function(d){var c=document.createElement("article");c.className="card dc";var M=d.media||[];
   var msg="عايز أطلب "+d.machine;
-  c.innerHTML='<div class="im"></div>'+(M.length>1?'<div class="th"></div>':'')+'<div class="bd"><div class="dt">'+fd(d.date)+'</div><h3>'+esc(d.machine)+'</h3><div class="m">'+(d.bakery&&!d.s?esc(d.bakery)+" · ":"")+esc(d.gov)+'</div>'+(d.caption?'<div class="cp">'+esc(d.caption)+'</div>':'')+'<a class="wb" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+encodeURIComponent(msg)+'">اطلب الآن</a></div>';
+  var isLink=!!(M[0]&&M[0].link);c.className="card dc"+(isLink?" nm":"");c.innerHTML=(isLink?'':'<div class="im"></div>')+(M.length>1?'<div class="th"></div>':'')+'<div class="bd"><div class="dt">'+fd(d.date)+'</div><h3>'+esc(d.machine)+'</h3><div class="m">'+(d.bakery&&!d.s?esc(d.bakery)+" · ":"")+esc(d.gov)+'</div>'+(isLink?'<a class="wb lk" target="_blank" rel="noopener" href="'+esc(M[0].link)+'">▶ شوف الفيديو على فيسبوك</a>':'')+(d.caption?'<div class="cp">'+esc(d.caption)+'</div>':'')+(isLink?'':'<div class="sp"></div>')+'<a class="wb" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+encodeURIComponent(msg)+'">اطلب الآن</a></div>';
   show(c,M[0]||{},d);
   if(M.length>1){var th=c.querySelector(".th");M.forEach(function(m,i){var t=document.createElement("img");t.loading="lazy";t.src=src(m.img||m.poster||"");t.alt="";if(!i)t.className="on";t.onclick=function(){th.querySelectorAll("img").forEach(function(x){x.className=""});t.className="on";show(c,m,d)};th.appendChild(t)})}
   g.appendChild(c)});
