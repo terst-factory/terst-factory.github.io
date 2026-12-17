@@ -18,24 +18,33 @@ jobs:
           sudo apt-get install -y -qq ffmpeg
       - name: Download and encode
         run: |
-          mkdir -p deliveries/media
-          for id in 1347836199943302 909304313835770 699331118225199 754886972027798 1124073714901014 756050251911470 736925633823932 2078389329468729 1122240339762653 271972292316459 1315340259367366 290029350351548 797644231085405 773877436795418; do
-            echo "=== $id"
-            python3 -m yt_dlp --no-playlist --no-warnings -f "bv*[height<=480]+ba/b[height<=480]/b" -o "/tmp/$id.raw.mp4" "https://www.facebook.com/$id/videos/$id/" || echo "DOWNLOAD FAILED $id"
-            if [ -f "/tmp/$id.raw.mp4" ]; then
-              dur=$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "/tmp/$id.raw.mp4" | tr -d '\r\n')
-              br=$(python3 -c "d=float('$dur' or 0) or 60; print(max(150,min(550,int(2.4*8*1024*1024/d/1000))))" 2>/dev/null || echo 300)
-              echo "duration=$dur target_kbps=$br"
-              ffmpeg -y -loglevel error -i "/tmp/$id.raw.mp4" -vf "scale=-2:480" -c:v libx264 -b:v ${br}k -maxrate ${br}k -bufsize $((br*2))k -preset veryfast -c:a aac -b:a 40k "deliveries/media/tv$id.mp4"
-              ffmpeg -y -loglevel error -i "deliveries/media/tv$id.mp4" -frames:v 1 -vf "scale=640:-2" -q:v 5 "deliveries/media/tv$id.jpg" || true
-              if [ ! -s "deliveries/media/tv$id.jpg" ]; then ffmpeg -y -loglevel error -ss 0 -i "deliveries/media/tv$id.mp4" -frames:v 1 -vf "scale=640:-2" -q:v 5 "deliveries/media/tv$id.jpg" || true; fi
-              if [ ! -s "deliveries/media/tv$id.jpg" ]; then echo "POSTER FAILED $id"; fi
-              ls -l "deliveries/media/tv$id.mp4" "deliveries/media/tv$id.jpg"
-            fi
+          mkdir -p deliveries/media /tmp/dl
+          for url in \
+            https://www.facebook.com/reel/1157399970497510/ \
+            https://www.facebook.com/reel/1781713259110232/ \
+            https://www.facebook.com/reel/1536032460272858/ \
+            https://www.facebook.com/reel/1282322052408112/ \
+            https://www.facebook.com/reel/227316966343926/ \
+            https://www.facebook.com/reel/534295737648735/ \
+            https://www.facebook.com/reel/1549574955381293/ \
+            https://www.facebook.com/reel/2488586561400251/ \
+            https://www.facebook.com/reel/2455937264665181/ ; do
+            echo "=== $url"
+            rm -f /tmp/dl/*.raw.mp4
+            python3 -m yt_dlp --no-playlist --no-warnings -f "bv*[height<=720]+ba/b[height<=720]/b" -o "/tmp/dl/%(id)s.raw.mp4" "$url" || { echo "DOWNLOAD FAILED $url"; continue; }
+            f=$(ls /tmp/dl/*.raw.mp4 2>/dev/null | head -1)
+            [ -n "$f" ] || { echo "NO FILE $url"; continue; }
+            id=$(basename "$f" .raw.mp4)
+            ffmpeg -y -loglevel error -i "$f" -vf "scale='min(720,iw)':-2" -c:v libx264 -crf 30 -maxrate 400k -bufsize 800k -preset veryfast -pix_fmt yuv420p -c:a aac -b:a 48k -ac 1 -movflags +faststart "deliveries/media/tv$id.mp4"
+            ffmpeg -y -loglevel error -ss 1 -i "deliveries/media/tv$id.mp4" -frames:v 1 -vf "scale=640:-2" -q:v 5 "deliveries/media/tv$id.jpg" || true
+            if [ ! -s "deliveries/media/tv$id.jpg" ]; then ffmpeg -y -loglevel error -i "deliveries/media/tv$id.mp4" -frames:v 1 -vf "scale=640:-2" -q:v 5 "deliveries/media/tv$id.jpg" || true; fi
+            [ -s "deliveries/media/tv$id.jpg" ] || echo "POSTER FAILED $id"
+            ls -l "deliveries/media/tv$id.mp4" "deliveries/media/tv$id.jpg" 2>/dev/null
           done
+          du -sh deliveries/media
       - name: Commit
         run: |
           git config user.name "terst-factory"
           git config user.email "hassaneltamimy41@gmail.com"
           git add deliveries/media
-          if git diff --cached --quiet; then echo "nothing to commit"; else git commit -m "Re-encode delivery videos for size"; git pull --rebase --autostash origin main; git push; fi
+          if git diff --cached --quiet; then echo "nothing to commit"; else git commit -m "deliveries: فيديوهات الريلز على الموقع نفسه مع بوستراتها"; git pull --rebase --autostash origin main; git push; fi
